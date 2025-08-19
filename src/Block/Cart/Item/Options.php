@@ -90,22 +90,24 @@ class Options extends Template
 
         $options = [];
 
-        foreach ($productOptions as $productOption) {
-            if (in_array(
-                $productOption->getId(),
-                $itemOptionIds
-            )) {
-                continue;
-            }
+        if ($productOptions !== null) {
+            foreach ($productOptions as $productOption) {
+                if (in_array(
+                    $productOption->getId(),
+                    $itemOptionIds
+                )) {
+                    continue;
+                }
 
-            if (! $this->helper->isItemOptionAvailable(
-                $item,
-                $productOption
-            )) {
-                continue;
-            }
+                if (! $this->helper->isItemOptionAvailable(
+                    $item,
+                    $productOption
+                )) {
+                    continue;
+                }
 
-            $options[] = $productOption;
+                $options[] = $productOption;
+            }
         }
 
         return $options;
