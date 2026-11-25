@@ -1,11 +1,18 @@
 {
     "name": "infrangible/m2-catalog-product-option-promote",
-    "description": "Infrangible Magento 2 Catalog Product Option Promote",
+    "description": "Offers selected custom options again in the cart when the customer has not chosen them yet, so add-ons can still be booked without going back to the product page.",
     "type": "magento2-module",
     "version": "1.1.2",
     "license": "MIT",
     "keywords": [
-        "Magento"
+        "Magento",
+        "Magento 2",
+        "Adobe Commerce",
+        "Product options",
+        "Cart & checkout",
+        "offer custom options in the cart",
+        "add-on upsell in the cart",
+        "book options later"
     ],
     "homepage": "https://github.com/infrangible-dev/m2-catalog-product-option-promote",
     "authors": [
