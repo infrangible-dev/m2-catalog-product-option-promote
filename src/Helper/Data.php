@@ -2,120 +2,132 @@
 
 declare(strict_types=1);
 
+/**
+ * @author      Andreas Knollmann
+ * @copyright   Copyright (c) 2014-2026 Softwareentwicklung Andreas Knollmann
+ * @license     http://www.opensource.org/licenses/mit-license.php MIT
+ */
+
 namespace Infrangible\CatalogProductOptionPromote\Helper;
 
-use Magento\Catalog\Api\Data\ProductCustomOptionInterface;
+use FeWeDev\Base\Variables;
+use Infrangible\CatalogProductOptionPromote\Model\Promotion;
 use Magento\Catalog\Api\Data\ProductCustomOptionValuesInterface;
+use Magento\Catalog\Model\Product\Option;
 use Magento\Catalog\Model\ResourceModel\Product\Option\Collection;
 use Magento\Framework\DataObject;
-use Magento\Framework\EntityManager\EventManager;
+use Magento\Framework\Event\ManagerInterface;
 use Magento\Quote\Model\Quote\Item\AbstractItem;
 use Magento\Store\Model\Store;
 
 /**
- * @author      Andreas Knollmann
- * @copyright   2014-2025 Softwareentwicklung Andreas Knollmann
- * @license     http://www.opensource.org/licenses/mit-license.php MIT
+ * Loads which options are promoted, and checks which of them fit to an item of the cart.
  */
 class Data
 {
-    /** @var EventManager */
-    protected $eventManager;
-
-    public function __construct(EventManager $eventManager)
+    /**
+     * @param ManagerInterface $eventManager
+     * @param Variables $variables
+     */
+    public function __construct(protected ManagerInterface $eventManager, protected Variables $variables)
     {
-        $this->eventManager = $eventManager;
     }
 
-    public function addPromoteToResult(Collection $collection, $storeId): void
+    /**
+     * Adds the setting for the store view to a collection of options.
+     *
+     * @param Collection $collection
+     * @param int|string $storeId
+     *
+     * @return void
+     */
+    public function addPromoteToResult(Collection $collection, int|string $storeId): void
     {
-        if ($collection->isLoaded() || $collection->hasFlag('promote')) {
+        if ($collection->isLoaded() || $collection->hasFlag(Promotion::FIELD_NAME)) {
             return;
         }
 
-        $dbAdapter = $collection->getConnection();
-
-        $tableName = $dbAdapter->getTableName('catalog_product_option_promote');
-
-        $promoteExpr = $dbAdapter->getCheckSql(
-            'store_option_promote.promote IS NULL',
-            'default_option_promote.promote',
-            'store_option_promote.promote'
-        );
-
         $select = $collection->getSelect();
+        $tables = ['default' => Store::DEFAULT_STORE_ID, 'store' => $this->variables->intValue($storeId)];
 
-        $select->joinLeft(
-            ['default_option_promote' => $tableName],
-            sprintf(
-                'default_option_promote.option_id = main_table.option_id AND %s',
-                $dbAdapter->quoteInto(
-                    'default_option_promote.store_id = ?',
-                    Store::DEFAULT_STORE_ID
-                )
-            ),
-            ['default_promote' => 'promote']
-        );
+        foreach ($tables as $prefix => $tableStoreId) {
+            $alias = $prefix . '_option_promote';
 
-        $select->joinLeft(
-            ['store_option_promote' => $tableName],
-            sprintf(
-                'store_option_promote.option_id = main_table.option_id AND %s',
-                $dbAdapter->quoteInto(
-                    'store_option_promote.store_id = ?',
-                    $storeId
-                )
-            ),
-            ['store_promote' => 'promote', 'promote' => $promoteExpr]
-        );
-
-        $collection->setFlag(
-            'promote',
-            true
-        );
-    }
-
-    public function isItemOptionAvailable(AbstractItem $item, ProductCustomOptionInterface $productOption): bool
-    {
-        $isAvailable = true;
-
-        if (! $productOption->getData('promote')) {
-            $isAvailable = false;
+            $select->joinLeft(
+                [$alias => $collection->getTable(Promotion::TABLE_NAME)],
+                sprintf(
+                    '%s.option_id = main_table.option_id AND %s.store_id = %d',
+                    $alias,
+                    $alias,
+                    $tableStoreId
+                ),
+                [$prefix . '_promote' => Promotion::FIELD_NAME]
+            );
         }
 
-        $checkResult = new DataObject();
-        $checkResult->setData(
-            'is_available',
-            $isAvailable
-        );
+        $select->columns([
+            Promotion::FIELD_NAME => $collection->getConnection()->getIfNullSql(
+                'store_option_promote.' . Promotion::FIELD_NAME,
+                'default_option_promote.' . Promotion::FIELD_NAME
+            )
+        ]);
 
-        $eventData = ['item' => $item, 'product_option' => $productOption, 'result' => $checkResult];
-
-        $this->eventManager->dispatch(
-            'catalog_product_option_promote_item_option_available',
-            $eventData
-        );
-
-        return $checkResult->getData('is_available');
+        $collection->setFlag(Promotion::FIELD_NAME, true);
     }
 
+    /**
+     * Checks if an option is offered for an item. Observers can change the result.
+     *
+     * @param AbstractItem $item
+     * @param Option $productOption
+     *
+     * @return bool
+     */
+    public function isItemOptionAvailable(AbstractItem $item, Option $productOption): bool
+    {
+        return $this->isAvailable(
+            'catalog_product_option_promote_item_option_available',
+            ['item' => $item, 'product_option' => $productOption],
+            (bool)$productOption->getData(Promotion::FIELD_NAME)
+        );
+    }
+
+    /**
+     * Checks if a value of an option is offered for an item. Observers can change the result.
+     *
+     * @param AbstractItem $item
+     * @param ProductCustomOptionValuesInterface $productOptionValue
+     *
+     * @return bool
+     */
     public function isItemOptionValueAvailable(
         AbstractItem $item,
         ProductCustomOptionValuesInterface $productOptionValue
     ): bool {
-        $checkResult = new DataObject();
-        $checkResult->setData(
-            'is_available',
+        return $this->isAvailable(
+            'catalog_product_option_promote_item_option_value_available',
+            ['item' => $item, 'product_option_value' => $productOptionValue],
             true
         );
+    }
 
-        $eventData = ['item' => $item, 'product_option_value' => $productOptionValue, 'result' => $checkResult];
+    /**
+     * Asks the observers of an event.
+     *
+     * @param string $eventName
+     * @param array $eventData
+     * @param bool $isAvailable
+     *
+     * @phpstan-param array<string, object> $eventData
+     *
+     * @return bool
+     */
+    private function isAvailable(string $eventName, array $eventData, bool $isAvailable): bool
+    {
+        $result = new DataObject(['is_available' => $isAvailable]);
 
-        $this->eventManager->dispatch(
-            'catalog_product_option_promote_item_option_value_available',
-            $eventData
-        );
+        $this->eventManager->dispatch($eventName, $eventData + ['result' => $result]);
 
-        return $checkResult->getData('is_available');
+        return (bool)$result->getData('is_available');
     }
 }

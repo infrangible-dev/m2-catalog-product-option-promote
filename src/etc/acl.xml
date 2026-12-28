@@ -2,7 +2,7 @@
 
 <!--
  * @author      Andreas Knollmann
- * @copyright   2014-2025 Softwareentwicklung Andreas Knollmann
+ * @copyright   Copyright (c) 2014-2026 Softwareentwicklung Andreas Knollmann
  * @license     http://www.opensource.org/licenses/mit-license.php MIT
 -->
 <config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Acl/etc/acl.xsd">
@@ -12,7 +12,8 @@
                 <resource id="Magento_Backend::stores">
                     <resource id="Magento_Backend::stores_settings">
                         <resource id="Magento_Config::config">
-                            <resource id="Infrangible_CatalogProductOptionPromote::config_infrangible_catalogproductoptionpromote" title="Catalog Product Option Promote" translate="title" sortOrder="1150"/>
+                            <resource id="Infrangible_CatalogProductOptionPromote::config_infrangible_catalogproductoptionpromote"
+                                      title="Catalog Product Option Promote" translate="title" sortOrder="1150"/>
                         </resource>
                     </resource>
                 </resource>

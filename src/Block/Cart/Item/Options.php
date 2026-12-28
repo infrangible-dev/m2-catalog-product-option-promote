@@ -2,147 +2,180 @@
 
 declare(strict_types=1);
 
+/**
+ * @author      Andreas Knollmann
+ * @copyright   Copyright (c) 2014-2026 Softwareentwicklung Andreas Knollmann
+ * @license     http://www.opensource.org/licenses/mit-license.php MIT
+ */
+
 namespace Infrangible\CatalogProductOptionPromote\Block\Cart\Item;
 
+use FeWeDev\Base\Variables;
 use Infrangible\CatalogProductOptionPromote\Block\Product\View\Options\ItemOptionInterface;
 use Infrangible\CatalogProductOptionPromote\Helper\Data;
+use LogicException;
+use Magento\Catalog\Block\Product\View\Options\AbstractOptions;
 use Magento\Catalog\Model\Product;
+use Magento\Catalog\Model\Product\Configuration\Item\Option\OptionInterface;
 use Magento\Catalog\Model\Product\Option;
 use Magento\Checkout\Block\Cart\Item\Renderer;
 use Magento\Framework\View\Element\Template;
 use Magento\Quote\Model\Quote\Item\AbstractItem;
 
 /**
- * @author      Andreas Knollmann
- * @copyright   2014-2025 Softwareentwicklung Andreas Knollmann
- * @license     http://www.opensource.org/licenses/mit-license.php MIT
+ * Shows the promoted options of an item in the cart that are not selected yet.
  */
 class Options extends Template
 {
-    /** @var Data */
-    protected $helper;
-
-    public function __construct(Template\Context $context, Data $helper, array $data = [])
-    {
-        parent::__construct(
-            $context,
-            $data
-        );
-
-        $this->helper = $helper;
+    /**
+     * @param Template\Context $context
+     * @param Data $helper
+     * @param Variables $variables
+     * @param array $data
+     *
+     * @phpstan-param array<string, mixed> $data
+     */
+    public function __construct(
+        Template\Context $context,
+        protected Data $helper,
+        protected Variables $variables,
+        array $data = []
+    ) {
+        parent::__construct($context, $data);
     }
 
-    protected function _construct()
+    /**
+     * Sets the template.
+     *
+     * @return void
+     */
+    protected function _construct(): void
     {
-        $this->setData(
-            'template',
-            $this->getTemplateName()
-        );
+        $this->setData('template', $this->getTemplateName());
 
         parent::_construct();
     }
 
+    /**
+     * Returns the name of the template.
+     *
+     * @return string
+     */
     public function getTemplateName(): string
     {
         return 'Infrangible_CatalogProductOptionPromote::cart/item/options.phtml';
     }
 
+    /**
+     * Returns the block that renders the item.
+     *
+     * @return Renderer
+     * @throws LogicException
+     */
     public function getItemRenderer(): Renderer
     {
-        return $this->getData('item_renderer');
+        $itemRenderer = $this->getData('item_renderer');
+
+        if (! $itemRenderer instanceof Renderer) {
+            throw new LogicException('No item renderer');
+        }
+
+        return $itemRenderer;
     }
 
+    /**
+     * Returns the item with the options, which is the parent for variants.
+     *
+     * @return AbstractItem
+     * @throws LogicException
+     */
     public function getItem(): AbstractItem
     {
-        /** @var AbstractItem $item */
         $item = $this->getData('item');
 
-        return $item->getParentItem() ? : $item;
+        if (! $item instanceof AbstractItem) {
+            throw new LogicException('No item');
+        }
+
+        $parentItem = $item->getParentItem();
+
+        return $parentItem instanceof AbstractItem ? $parentItem : $item;
     }
 
+    /**
+     * Returns the product with the options.
+     *
+     * @return Product
+     */
     public function getProduct(): Product
     {
         return $this->getItem()->getProduct();
     }
 
+    /**
+     * Returns the HTML of the actions of the item.
+     *
+     * @return string
+     */
     public function getActionHtml(): string
     {
-        return $this->getData('action_html');
+        return $this->variables->stringValueOrDefault($this->getData('action_html'));
     }
 
     /**
+     * Returns the promoted options that are not selected yet.
+     *
      * @return Option[]
      */
     public function getOptionList(): array
     {
         $item = $this->getItem();
 
-        $itemOptionIds = $item->getOptionByCode('option_ids');
+        /** @var OptionInterface|null $itemOption */
+        $itemOption = $item->getOptionByCode('option_ids');
+        $selectedIds = explode(',', $this->variables->stringValueOrDefault($itemOption?->getValue()));
 
-        $itemOptionIds = $itemOptionIds && $itemOptionIds->getValue() ? explode(
-            ',',
-            $itemOptionIds->getValue()
-        ) : [];
-
-        $product = $this->getProduct();
-
-        $productOptions = $product->getOptions();
-
-        $options = [];
-
-        if ($productOptions !== null) {
-            foreach ($productOptions as $productOption) {
-                if (in_array(
-                    $productOption->getId(),
-                    $itemOptionIds
-                )) {
-                    continue;
-                }
-
-                if (! $this->helper->isItemOptionAvailable(
-                    $item,
-                    $productOption
-                )) {
-                    continue;
-                }
-
-                $options[] = $productOption;
-            }
-        }
-
-        return $options;
+        return array_filter(
+            $this->getProduct()->getOptions() ?? [],
+            fn(mixed $option): bool => $option instanceof Option &&
+                ! in_array($this->variables->stringValue($option->getId()), $selectedIds, true) &&
+                $this->helper->isItemOptionAvailable($item, $option)
+        );
     }
 
+    /**
+     * Returns the HTML of all options, or nothing if there are none.
+     *
+     * @return string
+     */
+    public function getOptionsHtml(): string
+    {
+        return trim(implode('', array_map($this->getOptionHtml(...), $this->getOptionList())));
+    }
+
+    /**
+     * Returns the HTML of an option. Its block is a child of the item renderer, named after the group of the type.
+     *
+     * @param Option $option
+     *
+     * @return string
+     */
     public function getOptionHtml(Option $option): string
     {
         $itemRenderer = $this->getItemRenderer();
+        $group = $option->getGroupByType($option->getType());
 
-        $type = $option->getType();
+        $blockName = sprintf('%s.option.%s', $itemRenderer->getNameInLayout(), $group === '' ? 'default' : $group);
+        $block = $itemRenderer->getChildBlock($blockName);
 
-        $group = $option->getGroupByType($type);
-
-        $group = $group == '' ? 'default' : $group;
-
-        $rendererBlockId = sprintf(
-            '%s.option.%s',
-            $itemRenderer->getNameInLayout(),
-            $group
-        );
-
-        /** @var ItemOptionInterface $renderer */
-        $renderer = $itemRenderer->getChildBlock($rendererBlockId);
-
-        if ($renderer) {
-            $renderer->setProduct($this->getProduct());
-            $renderer->setOption($option);
-            $renderer->setItem($this->getItem());
-
-            return $itemRenderer->getChildHtml(
-                $rendererBlockId,
-                false
-            );
+        if (! $block instanceof AbstractOptions || ! $block instanceof ItemOptionInterface) {
+            return '';
         }
 
-        return '';
+        $block->setProduct($this->getProduct());
+        $block->setOption($option);
+        $block->setItem($this->getItem());
+
+        return $itemRenderer->getChildHtml($blockName, false);
     }
 }

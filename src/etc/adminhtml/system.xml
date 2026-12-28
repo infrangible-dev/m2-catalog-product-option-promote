@@ -2,18 +2,21 @@
 
 <!--
  * @author      Andreas Knollmann
- * @copyright   2014-2025 Softwareentwicklung Andreas Knollmann
+ * @copyright   Copyright (c) 2014-2026 Softwareentwicklung Andreas Knollmann
  * @license     http://www.opensource.org/licenses/mit-license.php MIT
 -->
 <config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Config:etc/system_file.xsd">
     <system>
-        <section id="infrangible_catalogproductoptionpromote" translate="label" type="text" sortOrder="1150" showInDefault="1" showInWebsite="1" showInStore="1">
+        <section id="infrangible_catalogproductoptionpromote" translate="label" type="text" sortOrder="1150"
+                 showInDefault="1" showInWebsite="1" showInStore="1">
             <label>Catalog Product Option Promote</label>
             <tab>infrangible</tab>
             <resource>Infrangible_CatalogProductOptionPromote::config_infrangible_catalogproductoptionpromote</resource>
-            <group id="cart" translate="label" type="text" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
+            <group id="cart" translate="label" type="text" sortOrder="10" showInDefault="1" showInWebsite="1"
+                   showInStore="1">
                 <label>Cart</label>
-                <field id="show" translate="label" type="select" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
+                <field id="show" translate="label" type="select" sortOrder="10" showInDefault="1" showInWebsite="1"
+                       showInStore="1">
                     <label>Show Options</label>
                     <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
                 </field>

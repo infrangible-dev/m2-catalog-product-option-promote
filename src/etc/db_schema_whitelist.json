@@ -1,0 +1,19 @@
+{
+    "catalog_product_option_promote": {
+        "column": {
+            "id": true,
+            "option_id": true,
+            "store_id": true,
+            "promote": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "CAT_PRD_OPT_PROMOTE_OPT_ID_CAT_PRD_OPT_OPT_ID": true,
+            "CATALOG_PRODUCT_OPTION_PROMOTE_STORE_ID_STORE_STORE_ID": true
+        },
+        "index": {
+            "CATALOG_PRODUCT_OPTION_PROMOTE_OPTION_ID": true,
+            "CATALOG_PRODUCT_OPTION_PROMOTE_STORE_ID": true
+        }
+    }
+}

@@ -1,36 +1,47 @@
-<?php /** @noinspection PhpDeprecationInspection */
+<?php /** @noinspection PhpDeprecationInspection The plugin changes the update of the cart model. */
 
 declare(strict_types=1);
 
-namespace Infrangible\CatalogProductOptionPromote\Plugin\Checkout\Model;
-
 /**
  * @author      Andreas Knollmann
- * @copyright   2014-2025 Softwareentwicklung Andreas Knollmann
+ * @copyright   Copyright (c) 2014-2026 Softwareentwicklung Andreas Knollmann
  * @license     http://www.opensource.org/licenses/mit-license.php MIT
+ */
+
+namespace Infrangible\CatalogProductOptionPromote\Plugin\Checkout\Model;
+
+use Exception;
+use Infrangible\Core\Helper\Cart as CartHelper;
+use Magento\Checkout\Model\Cart as CheckoutCart;
+
+/**
+ * Saves the options that were selected in the cart.
  */
 class Cart
 {
-    /** @var \Infrangible\Core\Helper\Cart */
-    protected $cartHelper;
-
-    public function __construct(\Infrangible\Core\Helper\Cart $cartHelper)
+    /**
+     * @param CartHelper $cartHelper
+     */
+    public function __construct(protected CartHelper $cartHelper)
     {
-        $this->cartHelper = $cartHelper;
     }
 
     /**
-     * @throws \Exception
+     * Adds the options to the items.
+     *
+     * @param CheckoutCart $subject
+     * @param CheckoutCart $result
+     * @param array $data
+     *
+     * @phpstan-param array<int|string, mixed> $data
+     *
+     * @return CheckoutCart
+     * @throws Exception
+     *
      * @noinspection PhpUnusedParameterInspection
      */
-    public function afterUpdateItems(
-        \Magento\Checkout\Model\Cart $subject,
-        \Magento\Checkout\Model\Cart $result,
-        array $data
-    ): \Magento\Checkout\Model\Cart {
-        return $this->cartHelper->addItemCustomOptions(
-            $result,
-            $data
-        );
+    public function afterUpdateItems(CheckoutCart $subject, CheckoutCart $result, array $data): CheckoutCart
+    {
+        return $this->cartHelper->addItemCustomOptions($result, $data);
     }
 }

@@ -2,31 +2,94 @@
 
 <!--
  * @author      Andreas Knollmann
- * @copyright   2014-2025 Softwareentwicklung Andreas Knollmann
+ * @copyright   Copyright (c) 2014-2026 Softwareentwicklung Andreas Knollmann
  * @license     http://www.opensource.org/licenses/mit-license.php MIT
 -->
 <page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
     <body>
+        <referenceBlock name="checkout.cart.item.renderers.default">
+            <block class="Infrangible\CatalogProductOptionPromote\Block\Product\View\Options\Type\Text"
+                   name="checkout.cart.item.renderers.default.option.text"
+                   template="Infrangible_CatalogProductOptionPromote::product/view/options/type/text.phtml"/>
+            <block class="Infrangible\CatalogProductOptionPromote\Block\Product\View\Options\Type\File"
+                   name="checkout.cart.item.renderers.default.option.file"
+                   template="Infrangible_CatalogProductOptionPromote::product/view/options/type/file.phtml"/>
+            <block class="Infrangible\CatalogProductOptionPromote\Block\Product\View\Options\Type\Select"
+                   name="checkout.cart.item.renderers.default.option.select"
+                   template="Infrangible_CatalogProductOptionPromote::product/view/options/type/select.phtml"/>
+            <block class="Infrangible\CatalogProductOptionPromote\Block\Product\View\Options\Type\Date"
+                   name="checkout.cart.item.renderers.default.option.date"
+                   template="Infrangible_CatalogProductOptionPromote::product/view/options/type/date.phtml"/>
+        </referenceBlock>
         <referenceBlock name="checkout.cart.item.renderers.simple">
-            <block class="Magento\Catalog\Block\Product\View\Options\Type\DefaultType" name="checkout.cart.item.renderers.simple.option.default" template="Magento_Catalog::product/view/options/type/default.phtml"/>
-            <block class="Infrangible\CatalogProductOptionPromote\Block\Product\View\Options\Type\Text" name="checkout.cart.item.renderers.simple.option.text" template="Infrangible_CatalogProductOptionPromote::product/view/options/type/text.phtml"/>
-            <block class="Infrangible\CatalogProductOptionPromote\Block\Product\View\Options\Type\File" name="checkout.cart.item.renderers.simple.option.file" template="Infrangible_CatalogProductOptionPromote::product/view/options/type/file.phtml"/>
-            <block class="Infrangible\CatalogProductOptionPromote\Block\Product\View\Options\Type\Select" name="checkout.cart.item.renderers.simple.option.select" template="Infrangible_CatalogProductOptionPromote::product/view/options/type/select.phtml"/>
-            <block class="Infrangible\CatalogProductOptionPromote\Block\Product\View\Options\Type\Date" name="checkout.cart.item.renderers.simple.option.date" template="Infrangible_CatalogProductOptionPromote::product/view/options/type/date.phtml"/>
+            <block class="Infrangible\CatalogProductOptionPromote\Block\Product\View\Options\Type\Text"
+                   name="checkout.cart.item.renderers.simple.option.text"
+                   template="Infrangible_CatalogProductOptionPromote::product/view/options/type/text.phtml"/>
+            <block class="Infrangible\CatalogProductOptionPromote\Block\Product\View\Options\Type\File"
+                   name="checkout.cart.item.renderers.simple.option.file"
+                   template="Infrangible_CatalogProductOptionPromote::product/view/options/type/file.phtml"/>
+            <block class="Infrangible\CatalogProductOptionPromote\Block\Product\View\Options\Type\Select"
+                   name="checkout.cart.item.renderers.simple.option.select"
+                   template="Infrangible_CatalogProductOptionPromote::product/view/options/type/select.phtml"/>
+            <block class="Infrangible\CatalogProductOptionPromote\Block\Product\View\Options\Type\Date"
+                   name="checkout.cart.item.renderers.simple.option.date"
+                   template="Infrangible_CatalogProductOptionPromote::product/view/options/type/date.phtml"/>
+        </referenceBlock>
+        <referenceBlock name="checkout.cart.item.renderers.virtual">
+            <block class="Infrangible\CatalogProductOptionPromote\Block\Product\View\Options\Type\Text"
+                   name="checkout.cart.item.renderers.virtual.option.text"
+                   template="Infrangible_CatalogProductOptionPromote::product/view/options/type/text.phtml"/>
+            <block class="Infrangible\CatalogProductOptionPromote\Block\Product\View\Options\Type\File"
+                   name="checkout.cart.item.renderers.virtual.option.file"
+                   template="Infrangible_CatalogProductOptionPromote::product/view/options/type/file.phtml"/>
+            <block class="Infrangible\CatalogProductOptionPromote\Block\Product\View\Options\Type\Select"
+                   name="checkout.cart.item.renderers.virtual.option.select"
+                   template="Infrangible_CatalogProductOptionPromote::product/view/options/type/select.phtml"/>
+            <block class="Infrangible\CatalogProductOptionPromote\Block\Product\View\Options\Type\Date"
+                   name="checkout.cart.item.renderers.virtual.option.date"
+                   template="Infrangible_CatalogProductOptionPromote::product/view/options/type/date.phtml"/>
         </referenceBlock>
         <referenceBlock name="checkout.cart.item.renderers.configurable">
-            <block class="Magento\Catalog\Block\Product\View\Options\Type\DefaultType" name="checkout.cart.item.renderers.configurable.option.default" template="Magento_Catalog::product/view/options/type/default.phtml"/>
-            <block class="Infrangible\CatalogProductOptionPromote\Block\Product\View\Options\Type\Text" name="checkout.cart.item.renderers.configurable.option.text" template="Infrangible_CatalogProductOptionPromote::product/view/options/type/text.phtml"/>
-            <block class="Infrangible\CatalogProductOptionPromote\Block\Product\View\Options\Type\File" name="checkout.cart.item.renderers.configurable.option.file" template="Infrangible_CatalogProductOptionPromote::product/view/options/type/file.phtml"/>
-            <block class="Infrangible\CatalogProductOptionPromote\Block\Product\View\Options\Type\Select" name="checkout.cart.item.renderers.configurable.option.select" template="Infrangible_CatalogProductOptionPromote::product/view/options/type/select.phtml"/>
-            <block class="Infrangible\CatalogProductOptionPromote\Block\Product\View\Options\Type\Date" name="checkout.cart.item.renderers.configurable.option.date" template="Infrangible_CatalogProductOptionPromote::product/view/options/type/date.phtml"/>
+            <block class="Infrangible\CatalogProductOptionPromote\Block\Product\View\Options\Type\Text"
+                   name="checkout.cart.item.renderers.configurable.option.text"
+                   template="Infrangible_CatalogProductOptionPromote::product/view/options/type/text.phtml"/>
+            <block class="Infrangible\CatalogProductOptionPromote\Block\Product\View\Options\Type\File"
+                   name="checkout.cart.item.renderers.configurable.option.file"
+                   template="Infrangible_CatalogProductOptionPromote::product/view/options/type/file.phtml"/>
+            <block class="Infrangible\CatalogProductOptionPromote\Block\Product\View\Options\Type\Select"
+                   name="checkout.cart.item.renderers.configurable.option.select"
+                   template="Infrangible_CatalogProductOptionPromote::product/view/options/type/select.phtml"/>
+            <block class="Infrangible\CatalogProductOptionPromote\Block\Product\View\Options\Type\Date"
+                   name="checkout.cart.item.renderers.configurable.option.date"
+                   template="Infrangible_CatalogProductOptionPromote::product/view/options/type/date.phtml"/>
         </referenceBlock>
         <referenceBlock name="checkout.cart.item.renderers.bundle">
-            <block class="Magento\Catalog\Block\Product\View\Options\Type\DefaultType" name="checkout.cart.item.renderers.bundle.option.default" template="Magento_Catalog::product/view/options/type/default.phtml"/>
-            <block class="Infrangible\CatalogProductOptionPromote\Block\Product\View\Options\Type\Text" name="checkout.cart.item.renderers.bundle.option.text" template="Infrangible_CatalogProductOptionPromote::product/view/options/type/text.phtml"/>
-            <block class="Infrangible\CatalogProductOptionPromote\Block\Product\View\Options\Type\File" name="checkout.cart.item.renderers.bundle.option.file" template="Infrangible_CatalogProductOptionPromote::product/view/options/type/file.phtml"/>
-            <block class="Infrangible\CatalogProductOptionPromote\Block\Product\View\Options\Type\Select" name="checkout.cart.item.renderers.bundle.option.select" template="Infrangible_CatalogProductOptionPromote::product/view/options/type/select.phtml"/>
-            <block class="Infrangible\CatalogProductOptionPromote\Block\Product\View\Options\Type\Date" name="checkout.cart.item.renderers.bundle.option.date" template="Infrangible_CatalogProductOptionPromote::product/view/options/type/date.phtml"/>
+            <block class="Infrangible\CatalogProductOptionPromote\Block\Product\View\Options\Type\Text"
+                   name="checkout.cart.item.renderers.bundle.option.text"
+                   template="Infrangible_CatalogProductOptionPromote::product/view/options/type/text.phtml"/>
+            <block class="Infrangible\CatalogProductOptionPromote\Block\Product\View\Options\Type\File"
+                   name="checkout.cart.item.renderers.bundle.option.file"
+                   template="Infrangible_CatalogProductOptionPromote::product/view/options/type/file.phtml"/>
+            <block class="Infrangible\CatalogProductOptionPromote\Block\Product\View\Options\Type\Select"
+                   name="checkout.cart.item.renderers.bundle.option.select"
+                   template="Infrangible_CatalogProductOptionPromote::product/view/options/type/select.phtml"/>
+            <block class="Infrangible\CatalogProductOptionPromote\Block\Product\View\Options\Type\Date"
+                   name="checkout.cart.item.renderers.bundle.option.date"
+                   template="Infrangible_CatalogProductOptionPromote::product/view/options/type/date.phtml"/>
+        </referenceBlock>
+        <referenceBlock name="checkout.cart.item.renderers.downloadable">
+            <block class="Infrangible\CatalogProductOptionPromote\Block\Product\View\Options\Type\Text"
+                   name="checkout.cart.item.renderers.downloadable.option.text"
+                   template="Infrangible_CatalogProductOptionPromote::product/view/options/type/text.phtml"/>
+            <block class="Infrangible\CatalogProductOptionPromote\Block\Product\View\Options\Type\File"
+                   name="checkout.cart.item.renderers.downloadable.option.file"
+                   template="Infrangible_CatalogProductOptionPromote::product/view/options/type/file.phtml"/>
+            <block class="Infrangible\CatalogProductOptionPromote\Block\Product\View\Options\Type\Select"
+                   name="checkout.cart.item.renderers.downloadable.option.select"
+                   template="Infrangible_CatalogProductOptionPromote::product/view/options/type/select.phtml"/>
+            <block class="Infrangible\CatalogProductOptionPromote\Block\Product\View\Options\Type\Date"
+                   name="checkout.cart.item.renderers.downloadable.option.date"
+                   template="Infrangible_CatalogProductOptionPromote::product/view/options/type/date.phtml"/>
         </referenceBlock>
     </body>
 </page>

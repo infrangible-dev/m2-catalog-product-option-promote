@@ -2,56 +2,74 @@
 
 declare(strict_types=1);
 
+/**
+ * @author      Andreas Knollmann
+ * @copyright   Copyright (c) 2014-2026 Softwareentwicklung Andreas Knollmann
+ * @license     http://www.opensource.org/licenses/mit-license.php MIT
+ */
+
 namespace Infrangible\CatalogProductOptionPromote\Plugin\Catalog\Ui\DataProvider\Product\Form\Modifier;
 
 use FeWeDev\Base\Arrays;
+use Infrangible\CatalogProductOptionPromote\Model\Promotion;
+use Magento\Catalog\Ui\DataProvider\Product\Form\Modifier\CustomOptions as CustomOptionsModifier;
 use Magento\Ui\Component\Form\Element\Checkbox;
 use Magento\Ui\Component\Form\Element\DataType\Text;
 use Magento\Ui\Component\Form\Field;
 
 /**
- * @author      Andreas Knollmann
- * @copyright   2014-2025 Softwareentwicklung Andreas Knollmann
- * @license     http://www.opensource.org/licenses/mit-license.php MIT
+ * Adds the checkbox to the options in the product form.
  */
 class CustomOptions
 {
-    public const FIELD_PROMOTE_NAME = 'promote';
-
-    /** @var Arrays */
-    protected $arrays;
-
-    public function __construct(Arrays $arrays)
+    /**
+     * @param Arrays $arrays
+     */
+    public function __construct(protected Arrays $arrays)
     {
-        $this->arrays = $arrays;
     }
 
     /**
+     * Adds the checkbox.
+     *
+     * @param CustomOptionsModifier $subject
+     * @param array $meta
+     *
+     * @phpstan-param array<int|string, mixed> $meta
+     *
+     * @return array
+     * @phpstan-return array<int|string, mixed>
+     *
      * @noinspection PhpUnusedParameterInspection
      */
-    public function afterModifyMeta(
-        \Magento\Catalog\Ui\DataProvider\Product\Form\Modifier\CustomOptions $subject,
-        array $meta
-    ): array {
+    public function afterModifyMeta(CustomOptionsModifier $subject, array $meta): array
+    {
         return $this->arrays->addDeepValue(
             $meta,
             [
-                \Magento\Catalog\Ui\DataProvider\Product\Form\Modifier\CustomOptions::GROUP_CUSTOM_OPTIONS_NAME,
+                CustomOptionsModifier::GROUP_CUSTOM_OPTIONS_NAME,
                 'children',
-                \Magento\Catalog\Ui\DataProvider\Product\Form\Modifier\CustomOptions::GRID_OPTIONS_NAME,
+                CustomOptionsModifier::GRID_OPTIONS_NAME,
                 'children',
                 'record',
                 'children',
-                \Magento\Catalog\Ui\DataProvider\Product\Form\Modifier\CustomOptions::CONTAINER_OPTION,
+                CustomOptionsModifier::CONTAINER_OPTION,
                 'children',
-                \Magento\Catalog\Ui\DataProvider\Product\Form\Modifier\CustomOptions::CONTAINER_COMMON_NAME,
+                CustomOptionsModifier::CONTAINER_COMMON_NAME,
                 'children',
-                static::FIELD_PROMOTE_NAME
+                Promotion::FIELD_NAME
             ],
             $this->getPromoteFieldConfig(140)
         );
     }
 
+    /**
+     * Returns the configuration of the checkbox.
+     *
+     * @param int $sortOrder
+     *
+     * @return array<string, mixed>
+     */
     protected function getPromoteFieldConfig(int $sortOrder): array
     {
         return [
@@ -61,14 +79,11 @@ class CustomOptions
                         'label'         => __('Promote'),
                         'componentType' => Field::NAME,
                         'formElement'   => Checkbox::NAME,
-                        'dataScope'     => static::FIELD_PROMOTE_NAME,
+                        'dataScope'     => Promotion::FIELD_NAME,
                         'dataType'      => Text::NAME,
                         'sortOrder'     => $sortOrder,
                         'value'         => '0',
-                        'valueMap'      => [
-                            'true'  => '1',
-                            'false' => '0'
-                        ]
+                        'valueMap'      => ['true' => '1', 'false' => '0']
                     ]
                 ]
             ]
