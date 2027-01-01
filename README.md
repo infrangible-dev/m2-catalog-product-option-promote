@@ -33,6 +33,12 @@ selection.
 The blocks for the options are children of the item renderers in `checkout_cart_item_renderers.xml`. A renderer of
 another product type shows the options if it gets the same blocks, named `<renderer>.option.<group>`.
 
+## Hyvä
+
+For stores with a Hyvä theme, install
+[Infrangible Catalog Product Option Promote Hyvä](https://www.infrangible.dev/modules/catalog-product-option-promote-hyva)
+(`infrangible/m2-catalog-product-option-promote-hyva`) as well.
+
 ## Requirements
 
 - Magento Open Source or Adobe Commerce 2.4.6 or newer
